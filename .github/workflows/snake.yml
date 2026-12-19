@@ -1,0 +1,33 @@
+name: Snake
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: snake
+
+jobs:
+  snake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/snake.svg?color_snake=#0a0a0a&color_dots=#ebedf0,#ffd9b0,#ffb766,#ff9a33,#ff8200
+            dist/snake-dark.svg?color_snake=#ffffff&color_dots=#1c1c1c,#5c3208,#99510a,#cc6a06,#ff8200
+      - name: Put the pictures on the output branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cp -r dist out && cd out
+          git init -q -b output
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Snake"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}" output
